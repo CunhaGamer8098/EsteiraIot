@@ -2,14 +2,12 @@
 #include <WiFi.h>          // ESP32
 #include <PubSubClient.h>
 
-/*
-=================================================
-CONFIGURACOES WIFI E MQTT
-=================================================
-*/
+//CONFIGURACOES WIFI E MQTT
 
-const char* ssid = "SEU_WIFI";
-const char* password = "SUA_SENHA";
+//curl mqtt://broker.emqx.io/projeto/esteira/medidas --output - --trace -
+
+const char* ssid = "WIFI?";
+const char* password = "Senha?";
 
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_username = "emqx";
@@ -18,21 +16,13 @@ const int mqtt_port = 1883;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
-
-/*
-=================================================
-ESTEIRA
-=================================================
-*/
+ 
+//ESTEIRA
 
 const int IN1 = 2;
 const int IN2 = 3;
 
-/*
-=================================================
-MOTOR DE PASSO DA PAREDE
-=================================================
-*/
+//MOTOR DE PASSO DA PAREDE
 
 const int passosPorVolta = 2048;
 
@@ -42,11 +32,7 @@ const int CURSO_MAX_PASSOS = 1000;
 
 int posicaoParede = 0;
 
-/*
-=================================================
-SENSORES
-=================================================
-*/
+//SENSORES
 
 const int sensorIR = 12;
 
@@ -56,11 +42,7 @@ const int echoAltura = 5;
 const int trigLargura = 6;
 const int echoLargura = 7;
 
-/*
-=================================================
-PARAMETROS DE MEDICAO
-=================================================
-*/
+//PARAMETROS DE MEDICAO
 
 const float velocidadeEsteira = 10.0; // cm/s
 const float margemErro = 1.5;
@@ -68,19 +50,11 @@ const float margemErro = 1.5;
 const float alturaReferencia = 14.0;
 const float larguraReferencia = 20.0; // AJUSTAR
 
-/*
-=================================================
-CONTROLE
-=================================================
-*/
+//CONTROLE
 
 int estadoAnterior = LOW;
 
-/*
-=================================================
-WIFI
-=================================================
-*/
+//WIFI
 
 void conectarWifi() {
 
@@ -97,11 +71,7 @@ void conectarWifi() {
   Serial.println("WiFi conectado");
 }
 
-/*
-=================================================
-MQTT
-=================================================
-*/
+//MQTT
 
 void reconnectMQTT() {
 
@@ -158,11 +128,7 @@ void enviarMQTT(
   Serial.println("Dados enviados MQTT");
 }
 
-/*
-=================================================
-SETUP
-=================================================
-*/
+//SETUP
 
 void setup() {
     
@@ -195,11 +161,7 @@ void setup() {
 
 }
 
-/*
-=================================================
-LOOP
-=================================================
-*/
+//LOOP
 
 void loop() {
 
@@ -211,83 +173,62 @@ void loop() {
 
   int estado = digitalRead(sensorIR);
 
-  /*
-    PECA DETECTADA
-  */
+    //PECA DETECTADA
 
   if (estado == HIGH && estadoAnterior == LOW) {
 
     Serial.println();
     Serial.println("PECA DETECTADA");
 
-    /*
-      1 - PARA ESTEIRA
-    */
+      //1 - PARA ESTEIRA
 
     pararMotor();
 
-    /*
-      2 - FECHA PAREDE
-    */
+      //2 - FECHA PAREDE
 
     fecharParede();
 
     delay(1000);
 
-    /*
-      3 - ABRE PAREDE
-    */
+      //3 - ABRE PAREDE
 
     separarParede();
 
     delay(500);
 
-    /*
-      4 - RELIGA A ESTEIRA
-    */
+      //4 - RELIGA A ESTEIRA
 
     girarFrente();
 
-    /*
-      5 - MEDIR COMPRIMENTO
-      A PECA ESTA EM MOVIMENTO
-    */
+      //5 - MEDIR COMPRIMENTO A PECA ESTA EM MOVIMENTO
 
     float comprimento =
         calcularComprimento(
             trigAltura,
             echoAltura);
 
-    /*
-      6 - MEDIR ALTURA
-    */
+      //6 - MEDIR ALTURA
 
     float altura =
         calcularAltura(
             trigAltura,
             echoAltura);
 
-    /*
-      7 - MEDIR LARGURA
-    */
-
+      //7 - MEDIR LARGURA
+    
     float largura =
         calcularLargura(
             trigLargura,
             echoLargura);
 
-    /*
-      8 - CALCULAR VOLUME
-    */
+      //8 - CALCULAR VOLUME
 
     float volume =
         altura *
         largura *
         comprimento;
 
-    /*
-      9 - EXIBIR
-    */
+      //9 - EXIBIR
 
     Serial.println();
     Serial.println("===== RESULTADO =====");
@@ -308,9 +249,7 @@ void loop() {
     Serial.print(volume);
     Serial.println(" cm3");
 
-    /*
-      10 - MQTT
-    */
+      //10 - MQTT
 if (
     altura > 0 &&
     largura > 0 &&
@@ -328,11 +267,7 @@ if (
   estadoAnterior = estado;
 }
 
-/*
-=================================================
-ESTEIRA
-=================================================
-*/
+//ESTEIRA
 
 void girarFrente() {
 
@@ -346,11 +281,7 @@ void pararMotor() {
   digitalWrite(IN2, LOW);
 }
 
-/*
-=================================================
-PAREDE
-=================================================
-*/
+//PAREDE
 
 void fecharParede() {
 
@@ -377,11 +308,7 @@ void separarParede() {
   }
 }
 
-/*
-=================================================
-ULTRASSONICO
-=================================================
-*/
+//ULTRASSONICO
 
 float calcularDistancia(
     int trig,
@@ -416,11 +343,7 @@ float calcularDistancia(
   return medida;
 }
 
-/*
-=================================================
-ALTURA
-=================================================
-*/
+//ALTURA
 
 float calcularAltura(int trig, int echo) {
 
@@ -433,11 +356,7 @@ float calcularAltura(int trig, int echo) {
   return altura;
 }
 
-/*
-=================================================
-LARGURA
-=================================================
-*/
+//LARGURA
 
 float calcularLargura(int trig, int echo) {
 
@@ -450,11 +369,7 @@ float calcularLargura(int trig, int echo) {
   return largura;
 }
 
-/*
-=================================================
-COMPRIMENTO
-=================================================
-*/
+//COMPRIMENTO
 
 float calcularComprimento(
     int trig,
