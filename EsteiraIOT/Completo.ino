@@ -5,9 +5,11 @@
 //CONFIGURACOES WIFI E MQTT
 
 //curl mqtt://broker.emqx.io/projeto/esteira/medidas --output - --trace -
+//conexao broker no html dashboard: wss://broker.emqx.io:8084/mqtt
+//topico: projeto/esteira/medidas
 
-const char* ssid = "";
-const char* password = "Senha?";
+const char* ssid = "Gabriel";
+const char* password = "";
 
 const char *mqtt_broker = "broker.emqx.io";
 const char *mqtt_username = "emqx";
@@ -21,7 +23,6 @@ PubSubClient client(espClient);
 
 const int IN1 = 2;
 const int IN2 = 3;
-const int ENA = 1;
 
 //MOTOR DE PASSO DA PAREDE
 
@@ -29,7 +30,7 @@ const int passosPorVolta = 2048;
 
 Stepper motor(passosPorVolta, 8, 10, 9, 11);
 
-const int CURSO_MAX_PASSOS = 4000;
+const int CURSO_MAX_PASSOS = 2200;
 
 int posicaoParede = 0;
 
@@ -45,11 +46,11 @@ const int echoLargura = 7;
 
 //PARAMETROS DE MEDICAO
 
-const float velocidadeEsteira = 10.0; // cm/s
+const float velocidadeEsteira = 8.0; // cm/s
 const float margemErro = 1.5;
 
-const float alturaReferencia = 14.0;
-const float larguraReferencia = 20.0; // AJUSTAR
+const float alturaReferencia = 9.6;
+const float larguraReferencia = 16.5; // AJUSTAR
 
 //CONTROLE
 
@@ -139,9 +140,6 @@ void setup() {
 
   pinMode(IN1, OUTPUT);
   pinMode(IN2, OUTPUT);
-  pinMode(ENA, OUTPUT);
-
-  analogWrite(ENA, 64);
 
   motor.setSpeed(15);
 
@@ -278,7 +276,6 @@ void girarFrente() {
   digitalWrite(IN1, HIGH);
   digitalWrite(IN2, LOW);
 
-  analogWrite(ENA, 64)
 }
 
 void pararMotor() {
